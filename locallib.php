@@ -21,6 +21,7 @@
  * @copyright  2019 Peter Burnett <peterburnett@catalyst-au.net>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 defined('MOODLE_INTERNAL') || die;
 
 // Deprecation Functions.
@@ -37,7 +38,7 @@ function tool_securityquestions_can_deprecate_question($qid) {
     $active = tool_securityquestions_get_active_questions();
 
     if (count($active) > get_config('tool_securityquestions', 'minquestions')) {
-        $question = $DB->get_record('tool_securityquestions', array('id' => $qid));
+        $question = $DB->get_record('tool_securityquestions', ['id' => $qid]);
         if (!empty($question)) {
             if ($question->deprecated) {
                 return false;
@@ -57,7 +58,7 @@ function tool_securityquestions_can_deprecate_question($qid) {
  */
 function tool_securityquestions_get_active_questions() {
     global $DB;
-    $active = $DB->get_records('tool_securityquestions', array('deprecated' => 0), 'id ASC');
+    $active = $DB->get_records('tool_securityquestions', ['deprecated' => 0], 'id ASC');
     return $active;
 }
 
@@ -70,11 +71,11 @@ function tool_securityquestions_get_active_questions() {
 function tool_securityquestions_get_active_user_responses($user) {
     global $DB;
     // Do not use get_active_questions, need different sorting order.
-    $active = $DB->get_records('tool_securityquestions', array('deprecated' => 0), 'content ASC');
-    $questions = array();
+    $active = $DB->get_records('tool_securityquestions', ['deprecated' => 0], 'content ASC');
+    $questions = [];
 
     foreach ($active as $question) {
-        $record = $DB->get_record('tool_securityquestions_res', array('userid' => $user->id, 'qid' => $question->id));
+        $record = $DB->get_record('tool_securityquestions_res', ['userid' => $user->id, 'qid' => $question->id]);
         if (!empty($record)) {
             array_push($questions, $record);
         }
@@ -93,8 +94,8 @@ function tool_securityquestions_deprecate_question($qid) {
     global $DB, $USER;
 
     if (tool_securityquestions_can_deprecate_question($qid)) {
-        $DB->set_field('tool_securityquestions', 'deprecated', 1, array('id' => $qid));
-        $question = $DB->get_record('tool_securityquestions', (array('id' => $qid)));
+        $DB->set_field('tool_securityquestions', 'deprecated', 1, ['id' => $qid]);
+        $question = $DB->get_record('tool_securityquestions', (['id' => $qid]));
 
         // Fire event for question deprecation.
         $event = \tool_securityquestions\event\question_deprecated::question_deprecated_event($USER, $question->content);
@@ -117,10 +118,10 @@ function tool_securityquestions_undeprecate_question($qid) {
     global $DB, $USER;
 
     // If record doesnt exist, return false.
-    if ($DB->record_exists('tool_securityquestions', array('id' => $qid))) {
-        $DB->set_field('tool_securityquestions', 'deprecated', 0, array('id' => $qid));
+    if ($DB->record_exists('tool_securityquestions', ['id' => $qid])) {
+        $DB->set_field('tool_securityquestions', 'deprecated', 0, ['id' => $qid]);
 
-        $question = $DB->get_record('tool_securityquestions', array('id' => $qid));
+        $question = $DB->get_record('tool_securityquestions', ['id' => $qid]);
         // Fire event for question addition back to the pool.
         $event = \tool_securityquestions\event\question_added::question_added_event($USER, $question->content);
         $event->trigger();
@@ -140,13 +141,13 @@ function tool_securityquestions_delete_question($qid) {
     global $DB, $USER;
     // This function does not have to check for minimum questions, as question must be deprecated before use.
     // Check question exists.
-    if ($DB->record_exists('tool_securityquestions', array('id' => $qid))) {
-        $question = $DB->get_record('tool_securityquestions', array('id' => $qid));
+    if ($DB->record_exists('tool_securityquestions', ['id' => $qid])) {
+        $question = $DB->get_record('tool_securityquestions', ['id' => $qid]);
         // Ensure question is deprecated before delete.
         if ($question->deprecated == 1) {
             // Finally ensure no-one is using question.
-            if ($DB->count_records('tool_securityquestions_res', array('qid' => $qid)) == 0) {
-                $DB->delete_records('tool_securityquestions', array('id' => $qid));
+            if ($DB->count_records('tool_securityquestions_res', ['qid' => $qid]) == 0) {
+                $DB->delete_records('tool_securityquestions', ['id' => $qid]);
 
                 // Fire event for question deletion.
                 $event = \tool_securityquestions\event\question_deleted::question_deleted_event($USER, $question->content);
@@ -208,11 +209,11 @@ function tool_securityquestions_inject_security_questions($mform, $user) {
         for ($i = 0; $i < $numquestions; $i++) {
             // Get qid from inputarr.
             $qid = $inputarr[$i];
-            $qcontent = $DB->get_field('tool_securityquestions', 'content', array('id' => $qid));
+            $qcontent = $DB->get_field('tool_securityquestions', 'content', ['id' => $qid]);
 
             // Format and display to the user.
             $questionnum = $i + 1;
-            $contentarray = array('num' => $questionnum, 'content' => $qcontent);
+            $contentarray = ['num' => $questionnum, 'content' => $qcontent];
             $heading = \html_writer::tag('h4', get_string('injectedquestiontitle', 'tool_securityquestions', $contentarray));
             $mform->addElement('html', $heading);
 
@@ -234,7 +235,7 @@ function tool_securityquestions_inject_security_questions($mform, $user) {
  * @return array $errors The array of error messages with any additional messages added
  */
 function tool_securityquestions_validate_injected_questions($data, $user) {
-    $errors = array();
+    $errors = [];
 
     // First check if user has the capability to interact with questions.
     $usercontext = context_user::instance($user->id);
@@ -245,7 +246,6 @@ function tool_securityquestions_validate_injected_questions($data, $user) {
     // Check that enough questions have been answered by the user to enable securityquestions.
     $minquestions = get_config('tool_securityquestions', 'minuserquestions');
     if (count(tool_securityquestions_get_active_user_responses($user)) >= $minquestions) {
-
         global $DB;
         $numquestions = get_config('tool_securityquestions', 'answerquestions');
         $errmsg = '';
@@ -253,13 +253,13 @@ function tool_securityquestions_validate_injected_questions($data, $user) {
         // due to a rollover of the selected questions.
         $submittedser = get_user_preferences('tool_securityquestions_submitted_vals', null);
         if (!empty($submittedser)) {
-            $submitted = unserialize($submittedser);
+            $submitted = unserialize_array($submittedser);
         }
         // For each question field, check response against database.
         for ($i = 0; $i < $numquestions; $i++) {
             // Get question response for database.
-            $name = 'question'.$i;
-            $hiddenname = 'hiddenq'.$i;
+            $name = 'question' . $i;
+            $hiddenname = 'hiddenq' . $i;
             $response = $data["$name"];
             $qid = !empty($submittedser) ? $qid = $submitted[$i] : $data["$hiddenname"];
 
@@ -275,7 +275,7 @@ function tool_securityquestions_validate_injected_questions($data, $user) {
         // If locked out, respond with a contextual lockout message.
         if (tool_securityquestions_is_locked_out($user)) {
             // Find the lockout tier, and display error message based on tier.
-            $record = $DB->get_record('tool_securityquestions_loc', array('userid' => $user->id));
+            $record = $DB->get_record('tool_securityquestions_loc', ['userid' => $user->id]);
             switch ($record->tier) {
                 case 1:
                     $timestring = format_time($record->timefailed + $tieroneduration - time());
@@ -283,7 +283,8 @@ function tool_securityquestions_validate_injected_questions($data, $user) {
                     break;
 
                 case 2:
-                    $timestring = format_time($record->timefailed + $tiertwoduration - time());;
+                    $timestring = format_time($record->timefailed + $tiertwoduration - time());
+                    ;
                     $errmsg = get_string('formlockedouttimer', 'tool_securityquestions', $timestring);
                     break;
 
@@ -296,7 +297,7 @@ function tool_securityquestions_validate_injected_questions($data, $user) {
         // Now we have decided on message, set for all questions.
         if (!empty($errmsg)) {
             for ($i = 0; $i < $numquestions; $i++) {
-                $name = 'question'.$i;
+                $name = 'question' . $i;
                 $errors[$name] = $errmsg;
             }
 
@@ -309,7 +310,7 @@ function tool_securityquestions_validate_injected_questions($data, $user) {
                 if (tool_securityquestions_get_lockout_counter($user) >= $lockoutamount && $lockoutamount > 0) {
                     tool_securityquestions_lock_user($user);
 
-                    $newtier = $DB->get_field('tool_securityquestions_loc', 'tier', array('userid' => $user->id));
+                    $newtier = $DB->get_field('tool_securityquestions_loc', 'tier', ['userid' => $user->id]);
 
                     switch ($newtier) {
                         case 1:
@@ -355,7 +356,7 @@ function tool_securityquestions_verify_response($response, $user, $qid) {
     global $DB;
 
     // Execute DB query with data.
-    $setresponse = $DB->get_field('tool_securityquestions_res', 'response', array('userid' => $user->id, 'qid' => $qid));
+    $setresponse = $DB->get_field('tool_securityquestions_res', 'response', ['userid' => $user->id, 'qid' => $qid]);
     // Hash response and compare to the database.
     $responsehash = tool_securityquestions_hash_response($response, $user);
     $sanitisedresponse = tool_securityquestions_sanitise_response($response);
@@ -392,10 +393,10 @@ function tool_securityquestions_pick_questions($user, $noreplace = false) {
     $numquestions = get_config('tool_securityquestions', 'answerquestions');
 
     // First, check if user has had questions selected in the last 5 mins.
-    $currentquestions = $DB->get_records('tool_securityquestions_ans', array('userid' => $user->id), 'id ASC');
+    $currentquestions = $DB->get_records('tool_securityquestions_ans', ['userid' => $user->id], 'id ASC');
 
     // Get array of questions less than 5 mins old.
-    $temparray = array();
+    $temparray = [];
     foreach ($currentquestions as $question) {
         // Check if timecreated is <5 mins ago.
         $period = get_config('tool_securityquestions', 'questionduration');
@@ -414,7 +415,7 @@ function tool_securityquestions_pick_questions($user, $noreplace = false) {
             $temparray = array_slice($temparray, 0, $numquestions);
         }
 
-        $inputarr = array();
+        $inputarr = [];
         $i = 0;
         // Change array to be the format required for form injection.
         foreach ($temparray as $question) {
@@ -423,18 +424,16 @@ function tool_securityquestions_pick_questions($user, $noreplace = false) {
         }
 
         return $inputarr;
-
     } else {
-
         // Get all questions with responses.
-        $answeredquestions = $DB->get_records('tool_securityquestions_res', array('userid' => $user->id), 'qid ASC');
+        $answeredquestions = $DB->get_records('tool_securityquestions_res', ['userid' => $user->id], 'qid ASC');
 
         // Filter for questions that are currently active.
-        $answeredactive = array();
+        $answeredactive = [];
 
         $j = 0;
         foreach ($answeredquestions as $question) {
-            $deprecated = $DB->get_field('tool_securityquestions', 'deprecated', array('id' => $question->qid));
+            $deprecated = $DB->get_field('tool_securityquestions', 'deprecated', ['id' => $question->qid]);
             if ($deprecated == 0) {
                 $answeredactive[$j] = $question;
                 $j++;
@@ -445,7 +444,7 @@ function tool_securityquestions_pick_questions($user, $noreplace = false) {
         $pickedkeys = array_rand($answeredactive, $numquestions);
 
         // Create array to pass questions ids to the form.
-        $inputarr = array();
+        $inputarr = [];
         $i = 0;
         foreach ($pickedkeys as $key) {
             $inputarr[$i] = $answeredactive[$key]->qid;
@@ -453,14 +452,16 @@ function tool_securityquestions_pick_questions($user, $noreplace = false) {
         }
 
         // Now questions have been picked, delete all records from table for user.
-        $DB->delete_records('tool_securityquestions_ans', array('userid' => $user->id));
+        $DB->delete_records('tool_securityquestions_ans', ['userid' => $user->id]);
 
         // Now add current records for picked questions.
         $j = 0;
         foreach ($inputarr as $question) {
             $time = time();
-            $DB->insert_record('tool_securityquestions_ans',
-                array('userid' => $user->id, 'qid' => $inputarr[$j], 'timecreated' => $time));
+            $DB->insert_record(
+                'tool_securityquestions_ans',
+                ['userid' => $user->id, 'qid' => $inputarr[$j], 'timecreated' => $time]
+            );
             $j++;
         }
 
@@ -509,8 +510,11 @@ function tool_securityquestions_inject_navigation_node($navigation, $user, $user
     }
 
     $url = new moodle_url('/admin/tool/securityquestions/set_responses.php');
-    $node = navigation_node::create(get_string('setresponsessettingsmenu', 'tool_securityquestions'), $url,
-            navigation_node::TYPE_SETTING);
+    $node = navigation_node::create(
+        get_string('setresponsessettingsmenu', 'tool_securityquestions'),
+        $url,
+        navigation_node::TYPE_SETTING
+    );
     $usernode = $navigation->find('useraccount', navigation_node::TYPE_CONTAINER);
     $usernode->add_node($node);
 }
@@ -554,16 +558,15 @@ function tool_securityquestions_require_question_responses() {
     }
 
     // Do not redirect if already on final page url, prevents redir loops from require_login.
-    if ($PAGE->has_set_url() && $PAGE->url == $CFG->wwwroot.'/admin/tool/securityquestions/set_responses.php') {
+    if ($PAGE->has_set_url() && $PAGE->url == $CFG->wwwroot . '/admin/tool/securityquestions/set_responses.php') {
         return;
     }
 
     // Check whether enough questions are set to make the plugin active.
-    $setquestions = $DB->get_records('tool_securityquestions', array('deprecated' => 0));
+    $setquestions = $DB->get_records('tool_securityquestions', ['deprecated' => 0]);
     $requiredset = $config->minquestions;
 
     if (count($setquestions) >= $requiredset) {
-
         // Set user preference for first time being presented questions.
         if (get_user_preferences('tool_securityquestions_logintime', null) == null) {
             set_user_preference('tool_securityquestions_logintime', time());
@@ -632,14 +635,14 @@ function tool_securityquestions_insert_question($question) {
     if ($question != '') {
         // Construct query and determine if question already exists.
         $sqlquestion = $DB->sql_compare_text($question, strlen($question));
-        $record = $DB->get_record_sql('SELECT * FROM {tool_securityquestions} WHERE content = ?', array($sqlquestion));
+        $record = $DB->get_record_sql('SELECT * FROM {tool_securityquestions} WHERE content = ?', [$sqlquestion]);
 
         if (empty($record)) {
             // Fire event for question addition.
             $event = \tool_securityquestions\event\question_added::question_added_event($USER, $question);
             $event->trigger();
 
-            return $DB->insert_record('tool_securityquestions', array('content' => $question, 'deprecated' => 0));
+            return $DB->insert_record('tool_securityquestions', ['content' => $question, 'deprecated' => 0]);
         } else if (!empty($record) && $record->deprecated != 0) {
             // If Deprecated record found, undeprecate.
             return tool_securityquestions_undeprecate_question($record->id);
@@ -663,15 +666,15 @@ function tool_securityquestions_add_response($response, $qid) {
     global $DB;
 
     // First check if question actually exists to set a response for.
-    if ($DB->record_exists('tool_securityquestions', array('id' => $qid))) {
+    if ($DB->record_exists('tool_securityquestions', ['id' => $qid])) {
         // Hash response.
         $response = tool_securityquestions_hash_response($response, $USER);
         // Check if response to question already exists, if so update, else, create record.
-        if ($DB->record_exists('tool_securityquestions_res', array('qid' => $qid, 'userid' => $USER->id))) {
-            $DB->set_field('tool_securityquestions_res', 'response', $response, array('qid' => $qid, 'userid' => $USER->id));
+        if ($DB->record_exists('tool_securityquestions_res', ['qid' => $qid, 'userid' => $USER->id])) {
+            $DB->set_field('tool_securityquestions_res', 'response', $response, ['qid' => $qid, 'userid' => $USER->id]);
             return true;
         } else {
-            $DB->insert_record('tool_securityquestions_res', array('qid' => $qid, 'userid' => $USER->id, 'response' => $response));
+            $DB->insert_record('tool_securityquestions_res', ['qid' => $qid, 'userid' => $USER->id, 'response' => $response]);
             return true;
         }
     } else {
@@ -689,8 +692,8 @@ function tool_securityquestions_delete_response($qid) {
     global $DB, $USER;
 
     // First check if question actually exists to set a response for.
-    if ($DB->record_exists('tool_securityquestions_res', array('qid' => $qid, 'userid' => $USER->id))) {
-        $DB->delete_records('tool_securityquestions_res', array('qid' => $qid, 'userid' => $USER->id));
+    if ($DB->record_exists('tool_securityquestions_res', ['qid' => $qid, 'userid' => $USER->id])) {
+        $DB->delete_records('tool_securityquestions_res', ['qid' => $qid, 'userid' => $USER->id]);
         return true;
     } else {
         return false;
@@ -716,7 +719,7 @@ function tool_securityquestions_hash_response($response, $user, $legacy = false)
     } else {
         // Return the legacy SHA1 hash.
         $salt = hash('sha1', $user->username);
-        return hash('sha1', $string.$salt);
+        return hash('sha1', $string . $salt);
     }
 }
 
@@ -750,7 +753,7 @@ function tool_securityquestions_increment_lockout_counter($user) {
 
     // Increment counter, and update the field.
     $count = $lock->counter;
-    $DB->set_field('tool_securityquestions_loc', 'counter', ($count + 1), array('userid' => $user->id));
+    $DB->set_field('tool_securityquestions_loc', 'counter', ($count + 1), ['userid' => $user->id]);
 }
 
 /**
@@ -767,12 +770,12 @@ function tool_securityquestions_get_lock_state($user) {
     $resetarr = ['tier' => 0, 'counter' => 0, 'timefailed' => 0, 'userid' => $user->id];
 
     // Check if user exists in the lockout table.
-    if (!$DB->record_exists('tool_securityquestions_loc', array('userid' => $user->id))) {
+    if (!$DB->record_exists('tool_securityquestions_loc', ['userid' => $user->id])) {
         // If not, create entry for user, not locked out, counter 0.
         $id = $DB->insert_record('tool_securityquestions_loc', $resetarr, true);
     } else {
         // Now check for if user has a lockout that is expired, and reset it.
-        $record = $DB->get_record('tool_securityquestions_loc', array('userid' => $user->id));
+        $record = $DB->get_record('tool_securityquestions_loc', ['userid' => $user->id]);
         $id = $record->id;
         $resetduration = get_config('tool_securityquestions', 'lockoutexpiryduration');
         // Check if locks should expire, and check if this lock is valid for expiry.
@@ -932,7 +935,7 @@ function tool_securityquestions_reset_lockout_counter($user) {
     global $DB;
     // First ensure that the user is initialised in the table (should never be uninitialised here).
     $lock = tool_securityquestions_get_lock_state($user);
-    $DB->set_field('tool_securityquestions_loc', 'counter', 0, array('id' => $lock->id));
+    $DB->set_field('tool_securityquestions_loc', 'counter', 0, ['id' => $lock->id]);
 }
 
 /**
@@ -943,7 +946,7 @@ function tool_securityquestions_reset_lockout_counter($user) {
 function tool_securityquestions_clear_user_responses($user) {
     global $DB;
 
-    $DB->delete_records('tool_securityquestions_res', array('userid' => $user->id));
+    $DB->delete_records('tool_securityquestions_res', ['userid' => $user->id]);
     set_user_preference('tool_securityquestions_logintime', time());
 }
 
@@ -955,7 +958,7 @@ function tool_securityquestions_generate_select_array() {
 
     // Generate array for questions.
     $questions = tool_securityquestions_get_active_questions();
-    $qarray = array();
+    $qarray = [];
     foreach ($questions as $question) {
         $qarray[$question->id] = $question->content;
     }

@@ -47,13 +47,13 @@ class lockout_expired extends \core\event\base {
      */
     public static function lockout_expired_event($unlockeduser) {
 
-        $data = array(
+        $data = [
             'context' => \context_user::instance($unlockeduser->id),
             'relateduserid' => $unlockeduser->id,
-            'other' => array (
+            'other' => [
                 'unlockeduserid' => $unlockeduser->id,
-            )
-        );
+            ],
+        ];
 
         return self::create($data);
     }

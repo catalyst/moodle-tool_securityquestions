@@ -35,7 +35,6 @@ require_once("$CFG->libdir/formslib.php");
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class reset_lockout extends \moodleform {
-
     /**
      * Form definition
      * @return void
@@ -44,8 +43,12 @@ class reset_lockout extends \moodleform {
         $mform = $this->_form;
 
         // Text box for ID entry.
-        $mform->addElement('text', 'clearresponses', get_string('formclearresponses', 'tool_securityquestions'),
-            array('placeholder' => get_string('formusernameplaceholder', 'tool_securityquestions')));
+        $mform->addElement(
+            'text',
+            'clearresponses',
+            get_string('formclearresponses', 'tool_securityquestions'),
+            ['placeholder' => get_string('formusernameplaceholder', 'tool_securityquestions')]
+        );
         $mform->setType('clearresponses', PARAM_TEXT);
 
         // Description label.
@@ -65,12 +68,12 @@ class reset_lockout extends \moodleform {
         $errors = parent::validation($data, $files);
 
         // Validation for ensuring user account exists to clear responses for.
-        $foundusers = $DB->get_records('user', array('username' => ($data['clearresponses'])));
+        $foundusers = $DB->get_records('user', ['username' => ($data['clearresponses'])]);
         if (!empty($foundusers)) {
             // Get first matching username record.
             $user = reset($foundusers);
         } else {
-            $foundusers = $DB->get_records('user', array('email' => ($data['clearresponses'])));
+            $foundusers = $DB->get_records('user', ['email' => ($data['clearresponses'])]);
             if (!empty($foundusers)) {
                 // Get first matching email record (should be unique).
                 $user = reset($foundusers);

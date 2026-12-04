@@ -23,6 +23,7 @@
  */
 
 namespace tool_securityquestions\privacy;
+
 use core_privacy\local\metadata\collection;
 use core_privacy\local\request\contextlist;
 use core_privacy\local\request\approved_contextlist;
@@ -36,52 +37,52 @@ defined('MOODLE_INTERNAL') || die();
  * Class for implementing the privacy provider
  */
 class provider implements
-        // This plugin does store personal user data.
-        \core_privacy\local\metadata\provider,
-        \core_privacy\local\request\plugin\provider,
-        \core_privacy\local\request\core_userlist_provider {
-
+    \core_privacy\local\metadata\provider,
+    \core_privacy\local\request\core_userlist_provider,
+    \core_privacy\local\request\plugin\provider {
     /**
      * Get the metadata
      * @param collection $collection
      * @return collection
      */
-    public static function get_metadata(collection $collection) : collection {
+    public static function get_metadata(collection $collection): collection {
 
         $collection->add_database_table(
             'tool_securityquestions_res',
-             [
+            [
                 'userid' => 'privacy:metadata:tool_securityquestions_res:userid',
                 'response' => 'privacy:metadata:tool_securityquestions_res:response',
-                'qid' => 'privacy:metadata:tool_securityquestions_res:qid'
+                'qid' => 'privacy:metadata:tool_securityquestions_res:qid',
              ],
             'privacy:metadata:tool_securityquestions_res'
         );
 
         $collection->add_database_table(
             'tool_securityquestions_loc',
-             [
+            [
                 'userid' => 'privacy:metadata:tool_securityquestions_loc:userid',
                 'counter' => 'privacy:metadata:tool_securityquestions_loc:counter',
                 'tier' => 'privacy:metadata:tool_securityquestions_loc:tier',
-                'timefailed' => 'privacy:metadata:tool_securityquestions_loc:timefailed'
+                'timefailed' => 'privacy:metadata:tool_securityquestions_loc:timefailed',
              ],
             'privacy:metadata:tool_securityquestions_loc'
         );
 
         $collection->add_database_table(
             'tool_securityquestions_ans',
-             [
+            [
                 'userid' => 'privacy:metadata:tool_securityquestions_ans:userid',
                 'qid' => 'privacy:metadata:tool_securityquestions_ans:qid',
-                'timecreated' => 'privacy:metadata:tool_securityquestions_ans:timecreated'
+                'timecreated' => 'privacy:metadata:tool_securityquestions_ans:timecreated',
              ],
             'privacy:metadata:tool_securityquestions_ans'
         );
 
         // Add sitewide user preference.
-        $collection->add_user_preference('tool_securityquestions_logintime',
-            'privacy:metadata:preference:tool_securityquestions_logintime');
+        $collection->add_user_preference(
+            'tool_securityquestions_logintime',
+            'privacy:metadata:preference:tool_securityquestions_logintime'
+        );
 
         return $collection;
     }
@@ -92,7 +93,7 @@ class provider implements
      * @param   int         $userid     The user to search.
      * @return  contextlist   $contextlist  The contextlist containing the list of contexts used in this plugin.
      */
-    public static function get_contexts_for_userid(int $userid) : contextlist {
+    public static function get_contexts_for_userid(int $userid): contextlist {
         $contextlist = new \core_privacy\local\request\contextlist();
         $contextlist->add_user_context($userid);
         $contextlist->add_system_context();
@@ -111,17 +112,17 @@ class provider implements
             $sql = "
             SELECT *
             FROM {tool_securityquestions_ans}";
-            $userlist->add_from_sql('userid', $sql, array());
+            $userlist->add_from_sql('userid', $sql, []);
 
             $sql = "
             SELECT *
             FROM {tool_securityquestions_loc}";
-            $userlist->add_from_sql('userid', $sql, array());
+            $userlist->add_from_sql('userid', $sql, []);
 
             $sql = "
             SELECT *
             FROM {tool_securityquestions_res}";
-            $userlist->add_from_sql('userid', $sql, array());
+            $userlist->add_from_sql('userid', $sql, []);
         }
     }
 
@@ -134,16 +135,14 @@ class provider implements
         global $DB;
         $userid = $contextlist->get_user()->id;
         foreach ($contextlist as $context) {
-
             // If not in system context, exit loop.
             if ($context->contextlevel == CONTEXT_SYSTEM) {
-
-                $parentclass = array();
+                $parentclass = [];
 
                 // Get records for user ID.
-                $ans = $DB->get_records('tool_securityquestions_ans', array('userid' => $userid));
-                $loc = $DB->get_records('tool_securityquestions_loc', array('userid' => $userid));
-                $res = $DB->get_records('tool_securityquestions_res', array('userid' => $userid));
+                $ans = $DB->get_records('tool_securityquestions_ans', ['userid' => $userid]);
+                $loc = $DB->get_records('tool_securityquestions_loc', ['userid' => $userid]);
+                $res = $DB->get_records('tool_securityquestions_res', ['userid' => $userid]);
 
                 if (count($ans) > 0) {
                     $i = 0;
@@ -179,7 +178,8 @@ class provider implements
 
                 writer::with_context($context)->export_data(
                     [get_string('privacy:metadata:tool_securityquestions', 'tool_securityquestions')],
-                    (object) $parentclass);
+                    (object) $parentclass
+                );
             }
         }
     }
@@ -220,7 +220,6 @@ class provider implements
         global $DB;
         $userid = $contextlist->get_user()->id;
         foreach ($contextlist as $context) {
-
             // If not in user context, exit loop.
             if ($context->contextlevel == CONTEXT_SYSTEM) {
                 $DB->delete_records('tool_securityquestions_res', ['userid' => $userid]);

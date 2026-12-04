@@ -48,14 +48,14 @@ class user_unlocked extends \core\event\base {
      */
     public static function user_unlocked_event($user, $unlockeduser) {
 
-        $data = array(
+        $data = [
             'context' => \context_user::instance($user->id),
             'relateduserid' => $unlockeduser->id,
-            'other' => array (
+            'other' => [
                 'unlockeduserid' => $unlockeduser->id,
                 'userid' => $user->id,
-            )
-        );
+            ],
+        ];
 
         return self::create($data);
     }

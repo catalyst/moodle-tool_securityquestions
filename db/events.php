@@ -24,10 +24,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$observers = array(
-    array(
+$observers = [
+    [
         'eventname' => '\core\event\user_deleted',
         'callback' => 'tool_securityquestions_observer::user_deleted',
-    ),
-);
-
+    ],
+];
