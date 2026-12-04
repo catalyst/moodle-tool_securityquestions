@@ -678,7 +678,7 @@ class locallib_test extends \advanced_testcase {
      * Hash response data provider
      * @return string[][]
      */
-    public static function hash_response_provider() {
+    public static function hash_response_provider(): array {
         return [
             // String => normalised string array.
             ['string', 'string'],
@@ -713,7 +713,7 @@ class locallib_test extends \advanced_testcase {
      * Verify a response provider
      * @return string[][]
      */
-    public static function verify_response_provider() {
+    public static function verify_response_provider(): array {
         return [
             ['string'],
             ['STRING'],

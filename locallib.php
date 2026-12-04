@@ -261,10 +261,10 @@ function tool_securityquestions_validate_injected_questions($data, $user) {
             $name = 'question' . $i;
             $hiddenname = 'hiddenq' . $i;
             $response = $data["$name"];
-            $qid = !empty($submittedser) ? $qid = $submitted[$i] : $data["$hiddenname"];
+            $qid = $usesavedquestions ? ($submitted[$i] ?? null) : $data[$hiddenname];
 
             // Check reponse for errors.
-            if (!tool_securityquestions_verify_response($response, $user, $qid)) {
+            if ($qid === null || !tool_securityquestions_verify_response($response, $user, $qid)) {
                 $errmsg = get_string('formanswerfailed', 'tool_securityquestions');
             }
         }
