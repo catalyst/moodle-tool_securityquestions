@@ -37,10 +37,9 @@ defined('MOODLE_INTERNAL') || die();
  * Class for implementing the privacy provider
  */
 class provider implements
-        // This plugin does store personal user data.
     \core_privacy\local\metadata\provider,
-    \core_privacy\local\request\plugin\provider,
-    \core_privacy\local\request\core_userlist_provider {
+    \core_privacy\local\request\core_userlist_provider,
+    \core_privacy\local\request\plugin\provider {
     /**
      * Get the metadata
      * @param collection $collection

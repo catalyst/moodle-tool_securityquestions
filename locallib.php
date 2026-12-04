@@ -252,19 +252,18 @@ function tool_securityquestions_validate_injected_questions($data, $user) {
         // Check if there were questions already set in user preferences to validate against.
         // due to a rollover of the selected questions.
         $submittedser = get_user_preferences('tool_securityquestions_submitted_vals', null);
-        if (!empty($submittedser)) {
-            $submitted = unserialize($submittedser);
-        }
+        $usesavedquestions = !empty($submittedser);
+        $submitted = $usesavedquestions ? unserialize_array($submittedser) : [];
         // For each question field, check response against database.
         for ($i = 0; $i < $numquestions; $i++) {
             // Get question response for database.
             $name = 'question' . $i;
             $hiddenname = 'hiddenq' . $i;
             $response = $data["$name"];
-            $qid = !empty($submittedser) ? $qid = $submitted[$i] : $data["$hiddenname"];
+            $qid = $usesavedquestions ? ($submitted[$i] ?? null) : $data[$hiddenname];
 
             // Check reponse for errors.
-            if (!tool_securityquestions_verify_response($response, $user, $qid)) {
+            if ($qid === null || !tool_securityquestions_verify_response($response, $user, $qid)) {
                 $errmsg = get_string('formanswerfailed', 'tool_securityquestions');
             }
         }
