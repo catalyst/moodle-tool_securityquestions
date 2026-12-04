@@ -22,7 +22,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-
 defined('MOODLE_INTERNAL') || die();
 
 /**
@@ -53,7 +52,7 @@ function xmldb_tool_securityquestions_upgrade($oldversion) {
 
         // Define index timefailed (not unique) to be added to tool_securityquestions_loc.
         $table = new xmldb_table('tool_securityquestions_loc');
-        $index = new xmldb_index('timefailed', XMLDB_INDEX_NOTUNIQUE, array('timefailed'));
+        $index = new xmldb_index('timefailed', XMLDB_INDEX_NOTUNIQUE, ['timefailed']);
 
         // Conditionally launch add index timefailed.
         if (!$dbman->index_exists($table, $index)) {
@@ -65,7 +64,6 @@ function xmldb_tool_securityquestions_upgrade($oldversion) {
     }
 
     if ($oldversion < 2020091100) {
-
         // Define key qid (foreign) to be added to tool_securityquestions_ans.
         $table = new xmldb_table('tool_securityquestions_ans');
         $key = new xmldb_key('qid', XMLDB_KEY_FOREIGN, ['qid'], 'tool_securityquestions', ['id']);

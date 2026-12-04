@@ -24,7 +24,7 @@
 
 require_once(dirname(__FILE__) . '/../../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
-require_once(__DIR__.'/locallib.php');
+require_once(__DIR__ . '/locallib.php');
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -32,25 +32,22 @@ admin_externalpage_setup('tool_securityquestions_reset_lockout');
 $resetid = optional_param('reset', 0, PARAM_INT);
 $clearid = optional_param('clear', 0, PARAM_INT);
 $confirm = optional_param('confirm', false, PARAM_BOOL);
-$prevurl = ($CFG->wwwroot.'/admin/category.php?category=securityquestions');
+$prevurl = ($CFG->wwwroot . '/admin/category.php?category=securityquestions');
 
 $notifyresetsuccess = false;
 $notifyclearsuccess = false;
 
 $form = new \tool_securityquestions\form\reset_lockout();
 if ($form->is_cancelled()) {
-
     redirect($prevurl);
-
 } else if ($fromform = $form->get_data()) {
-
-    $foundusers = $DB->get_records('user', array('username' => ($fromform->clearresponses)));
+    $foundusers = $DB->get_records('user', ['username' => ($fromform->clearresponses)]);
     // User is guaranteed to exist here due to validation.
     if (!empty($foundusers)) {
         // Get first matching username record.
         $user = reset($foundusers);
     } else {
-        $foundusers = $DB->get_records('user', array('email' => ($fromform->clearresponses)));
+        $foundusers = $DB->get_records('user', ['email' => ($fromform->clearresponses)]);
         if (!empty($foundusers)) {
             // Get first matching email record (should be unique).
             $user = reset($foundusers);
@@ -71,9 +68,9 @@ if ($clearid) {
     if ($confirm) {
         require_sesskey();
         // Execute clear of user responses before regenerating page.
-        $exists = $DB->record_exists('user', array('id' => $clearid));
+        $exists = $DB->record_exists('user', ['id' => $clearid]);
         if ($exists) {
-            $user = $DB->get_record('user', array('id' => $clearid));
+            $user = $DB->get_record('user', ['id' => $clearid]);
             tool_securityquestions_clear_user_responses($user);
             $notifyclearsuccess = true;
         }
@@ -90,9 +87,9 @@ if ($clearid) {
     if ($confirm) {
         require_sesskey();
         // Execute reset of user lockout before regenerating page.
-        $exists = $DB->record_exists('user', array('id' => $resetid));
+        $exists = $DB->record_exists('user', ['id' => $resetid]);
         if ($exists) {
-            $user = $DB->get_record('user', array('id' => $resetid));
+            $user = $DB->get_record('user', ['id' => $resetid]);
             tool_securityquestions_reset_lockout_counter($user);
             tool_securityquestions_unlock_user($user);
             $notifyresetsuccess = true;

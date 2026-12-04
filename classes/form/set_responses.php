@@ -26,7 +26,7 @@ namespace tool_securityquestions\form;
 
 defined('MOODLE_INTERNAL') || die();
 require_once("$CFG->libdir/formslib.php");
-require_once(__DIR__.'/../../locallib.php');
+require_once(__DIR__ . '/../../locallib.php');
 
 /**
  * Security questions response form for users
@@ -36,7 +36,6 @@ require_once(__DIR__.'/../../locallib.php');
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class set_responses extends \moodleform {
-
     /**
      * Form definition
      * @return void
@@ -62,10 +61,13 @@ class set_responses extends \moodleform {
         // Draw all set question responses.
         for ($i = 0; $i < $responsecount; $i++) {
             $qid = $responses[$i]->qid;
-            $question = $DB->get_record('tool_securityquestions', array('id' => $qid));
+            $question = $DB->get_record('tool_securityquestions', ['id' => $qid]);
 
-            $mform->addElement('header', "presetheader$i",
-                get_string('formquestionnumtext', 'tool_securityquestions', $question->content));
+            $mform->addElement(
+                'header',
+                "presetheader$i",
+                get_string('formquestionnumtext', 'tool_securityquestions', $question->content)
+            );
             $mform->setExpanded("presetheader$i");
             // Show already answered questions.
             $mform->addElement('text', "preset$i", get_string('formrecordnewresponse', 'tool_securityquestions'), 'size="50"');
@@ -81,7 +83,7 @@ class set_responses extends \moodleform {
         for ($i = 0; $i < $newquestions; $i++) {
             // Add an unused key at the start.
             $unused = get_string('formselectquestion', 'tool_securityquestions');
-            $qarray = array(0 => $unused) + $qarray;
+            $qarray = [0 => $unused] + $qarray;
 
             $mform->addElement('header', "header$i", get_string('formnewquestion', 'tool_securityquestions'));
             $mform->setExpanded("header$i");
@@ -98,14 +100,16 @@ class set_responses extends \moodleform {
         $mform->addElement('hidden', 'new', $newquestions);
         $mform->setType('new', PARAM_INT);
 
-        $buttonarray = array();
+        $buttonarray = [];
         $buttonarray[] =& $mform->createElement('submit', 'submitbutton', get_string('formsaveresponse', 'tool_securityquestions'));
 
         // If questions aren't mandatory, or user is within the grace period.
         $graceperiod = get_config('tool_securityquestions', 'graceperiod');
-        if (isset($SESSION->presentedresponse)
+        if (
+            isset($SESSION->presentedresponse)
                 && (!get_config('tool_securityquestions', 'mandatory_questions'))
-                || get_user_preferences('tool_securityquestions_logintime') + $graceperiod >= time()) {
+                || get_user_preferences('tool_securityquestions_logintime') + $graceperiod >= time()
+        ) {
             // If user is allowed to navigate away, build custom buttons.
 
             if (!empty($SESSION->wantsurl)) {
@@ -121,7 +125,7 @@ class set_responses extends \moodleform {
                 $buttonarray[] =& $mform->createElement('cancel', 'cancel', get_string('cancel'));
             }
         }
-        $mform->addGroup($buttonarray, 'buttonar', '', array(' '), false);
+        $mform->addGroup($buttonarray, 'buttonar', '', [' '], false);
         $mform->closeHeaderBefore('buttonar');
     }
 
@@ -136,9 +140,8 @@ class set_responses extends \moodleform {
         global $USER;
 
         $newquestions = $data['new'];
-        $questionarray = array();
+        $questionarray = [];
         for ($i = 0; $i < $newquestions; $i++) {
-
             // Not allowed to answer placeholder.
             if ($data["questions$i"] == 0 && !empty($data["response$i"])) {
                 $errors["questions$i"] = get_string('formselectquestion', 'tool_securityquestions');
