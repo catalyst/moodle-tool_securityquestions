@@ -48,14 +48,14 @@ class question_deleted extends \core\event\base {
      */
     public static function question_deleted_event($user, $content) {
 
-        $data = array(
+        $data = [
             'relateduserid' => null,
             'context' => \context_user::instance($user->id),
-            'other' => array (
+            'other' => [
                 'userid' => $user->id,
-                'content' => $content
-            )
-        );
+                'content' => $content,
+            ],
+        ];
 
         return self::create($data);
     }
@@ -97,4 +97,3 @@ class question_deleted extends \core\event\base {
         return new \moodle_url('/admin/tool/securityquestions/set_questions.php');
     }
 }
-

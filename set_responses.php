@@ -23,7 +23,7 @@
  */
 
 require_once(dirname(__FILE__) . '/../../../config.php');
-require_once(__DIR__.'/locallib.php');
+require_once(__DIR__ . '/locallib.php');
 
 // PAGE->seturl must be set before require_login to avoid infinite redir loop.
 $url = new moodle_url('/admin/tool/securityquestions/set_responses.php');
@@ -82,9 +82,9 @@ if ($delete != 0 && confirm_sesskey()) {
 $form = new \tool_securityquestions\form\set_responses();
 // Get currently answered questions content for JS.
 $active = tool_securityquestions_get_active_user_responses($USER);
-$questions = array_map(function($element) {
+$questions = array_map(function ($element) {
     global $DB;
-    $question = $DB->get_record('tool_securityquestions', array('id' => $element->qid));
+    $question = $DB->get_record('tool_securityquestions', ['id' => $element->qid]);
     return $question->content;
 }, $active);
 
@@ -92,7 +92,6 @@ if ($form->is_cancelled()) {
     // Unset wantsurl.
     unset($SESSION->wantsurl);
     redirect($prevurl);
-
 } else if ($form->no_submit_button_pressed()) {
     // Delete button pressed somewhere on the form.
     $data = $form->get_submitted_data();
@@ -101,12 +100,13 @@ if ($form->is_cancelled()) {
         $name = "delete$i";
         $qidname = "qid$i";
         if (!empty($data->$name)) {
-            $url = new moodle_url('/admin/tool/securityquestions/set_responses.php',
-                array('delete' => $data->$qidname, 'sesskey' => sesskey()));
+            $url = new moodle_url(
+                '/admin/tool/securityquestions/set_responses.php',
+                ['delete' => $data->$qidname, 'sesskey' => sesskey()]
+            );
             redirect($url);
         }
     }
-
 } else if ($fromform = $form->get_data()) {
     // Check for updated responses.
     $updates = $fromform->preset;
@@ -150,9 +150,10 @@ echo '<br>';
 
 // Output a notification for grace period time remaining, if set.
 $logintime = get_user_preferences('tool_securityquestions_logintime', null);
-if (!get_config('tool_securityquestions', 'mandatoryquestions') && $logintime != null
-    && get_config('tool_securityquestions', 'graceperiod')) {
-
+if (
+    !get_config('tool_securityquestions', 'mandatoryquestions') && $logintime != null
+    && get_config('tool_securityquestions', 'graceperiod')
+) {
     // Find remaining time in grace period, and output it formatted nicely.
     $timerem = ($logintime + get_config('tool_securityquestions', 'graceperiod')) - time();
 
@@ -189,6 +190,6 @@ if ($success == 0) {
 }
 
 $form->display();
-$PAGE->requires->js_call_amd('tool_securityquestions/hide_selector_question', 'init', array($questions));
+$PAGE->requires->js_call_amd('tool_securityquestions/hide_selector_question', 'init', [$questions]);
 
 echo $OUTPUT->footer();

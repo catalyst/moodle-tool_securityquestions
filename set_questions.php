@@ -24,7 +24,7 @@
 
 require_once(dirname(__FILE__) . '/../../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
-require_once(__DIR__.'/locallib.php');
+require_once(__DIR__ . '/locallib.php');
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -54,12 +54,10 @@ if (get_config('tool_securityquestions', 'minquestions') - $qcount <= 0) {
     $qremaining = (get_config('tool_securityquestions', 'minquestions') - $qcount);
 }
 
-$prevurl = ($CFG->wwwroot.'/admin/category.php?category=securityquestions');
+$prevurl = ($CFG->wwwroot . '/admin/category.php?category=securityquestions');
 $form = new \tool_securityquestions\form\set_questions();
 if ($form->is_cancelled()) {
-
     redirect($prevurl);
-
 } else if ($fromform = $form->get_data()) {
     global $DB;
 

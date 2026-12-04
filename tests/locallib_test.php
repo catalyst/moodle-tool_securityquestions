@@ -21,10 +21,11 @@
  * @copyright  2019 Peter Burnett <peterburnett@catalyst-au.net>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace tool_securityquestions;
 
 defined('MOODLE_INTERNAL') || die();
-require_once(__DIR__.'/../locallib.php');
+require_once(__DIR__ . '/../locallib.php');
 
 /**
  * Test class for functions inside locallib.php
@@ -33,13 +34,12 @@ require_once(__DIR__.'/../locallib.php');
  * @copyright  2019 Peter Burnett <peterburnett@catalyst-au.net>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class locallib_test extends \advanced_testcase {
-
+final class locallib_test extends \advanced_testcase {
     /**
      * Insert question test
      * @return void
      */
-    public function test_insert_question() {
+    public function test_insert_question(): void {
         $this->resetAfterTest(true);
         global $DB;
 
@@ -71,7 +71,7 @@ class locallib_test extends \advanced_testcase {
      * Test active questions
      * @return void
      */
-    public function test_get_active_questions() {
+    public function test_get_active_questions(): void {
         $this->resetAfterTest(true);
         global $DB;
 
@@ -89,7 +89,7 @@ class locallib_test extends \advanced_testcase {
 
         // Manually deprecate both questions.
         foreach ($active as $question) {
-            $DB->set_field('tool_securityquestions', 'deprecated', 1, array('id' => $question->id));
+            $DB->set_field('tool_securityquestions', 'deprecated', 1, ['id' => $question->id]);
         }
 
         // Test for no active questions.
@@ -109,7 +109,7 @@ class locallib_test extends \advanced_testcase {
      * Test if a user can deprecate a question
      * @return void
      */
-    public function test_can_deprecate_question() {
+    public function test_can_deprecate_question(): void {
         $this->resetAfterTest(true);
         global $DB;
 
@@ -118,7 +118,7 @@ class locallib_test extends \advanced_testcase {
         $this->setUser($user);
 
         // Set minimum number of required questions.
-        set_config('minquestions', 3 , 'tool_securityquestions');
+        set_config('minquestions', 3, 'tool_securityquestions');
 
         // Add a question, test whether it can be deprecated (checking for active < min questions).
         tool_securityquestions_insert_question('question1');
@@ -126,11 +126,11 @@ class locallib_test extends \advanced_testcase {
         $this->assertEquals(false, tool_securityquestions_can_deprecate_question(reset($records)->id));
 
         // Now set minimum to 0, and test that it can be deprecated.
-        set_config('minquestions', 0 , 'tool_securityquestions');
+        set_config('minquestions', 0, 'tool_securityquestions');
         $this->assertEquals(true, tool_securityquestions_can_deprecate_question(reset($records)->id));
 
         // Set min back to 3, and add more questions to be higher than min that isnt 0.
-        set_config('minquestions', 3 , 'tool_securityquestions');
+        set_config('minquestions', 3, 'tool_securityquestions');
         tool_securityquestions_insert_question('question2');
         tool_securityquestions_insert_question('question3');
         tool_securityquestions_insert_question('question4');
@@ -142,14 +142,14 @@ class locallib_test extends \advanced_testcase {
         }
 
         // Manually deprecate the first question, and test that the rest cant be deprecated.
-        $DB->set_field('tool_securityquestions', 'deprecated', 1, array('id' => reset($records)->id));
+        $DB->set_field('tool_securityquestions', 'deprecated', 1, ['id' => reset($records)->id]);
         $active2 = tool_securityquestions_get_active_questions();
         foreach ($active2 as $question) {
             $this->assertEquals(false, tool_securityquestions_can_deprecate_question($question->id));
         }
 
         // Set min to 0, and test that a deprecated question cannot be deprecated.
-        set_config('minquestions', 0 , 'tool_securityquestions');
+        set_config('minquestions', 0, 'tool_securityquestions');
         $this->assertEquals(false, tool_securityquestions_can_deprecate_question(reset($records)->id));
     }
 
@@ -157,7 +157,7 @@ class locallib_test extends \advanced_testcase {
      * Test deprecation of questions
      * @return void
      */
-    public function test_deprecate_question() {
+    public function test_deprecate_question(): void {
         // This function will not be tested as heavily as can_deprecate_question,
         // as the functionality is largely based on can_deprecate_question.
         $this->resetAfterTest(true);
@@ -167,7 +167,7 @@ class locallib_test extends \advanced_testcase {
         $this->setUser($user);
 
         // Set minimum questions to 0.
-        set_config('minquestions', 0 , 'tool_securityquestions');
+        set_config('minquestions', 0, 'tool_securityquestions');
 
         tool_securityquestions_insert_question('question1');
 
@@ -192,7 +192,7 @@ class locallib_test extends \advanced_testcase {
      * Test picking questions
      * @return void
      */
-    public function test_pick_questions() {
+    public function test_pick_questions(): void {
         $this->resetAfterTest(true);
         global $DB;
         global $USER;
@@ -240,7 +240,7 @@ class locallib_test extends \advanced_testcase {
      * Test adding a response
      * @return void
      */
-    public function test_add_response() {
+    public function test_add_response(): void {
         $this->resetAfterTest(true);
         global $DB;
         global $USER;
@@ -255,7 +255,7 @@ class locallib_test extends \advanced_testcase {
         tool_securityquestions_insert_question('question3');
 
         // Ensure that there are no responses recorded.
-        $questions = $DB->get_records('tool_securityquestions_res', array('userid' => $USER->id));
+        $questions = $DB->get_records('tool_securityquestions_res', ['userid' => $USER->id]);
         $count = count($questions);
         $this->assertEquals(0, $count);
 
@@ -268,12 +268,12 @@ class locallib_test extends \advanced_testcase {
             tool_securityquestions_add_response("response$i", $question->id);
             $i++;
         }
-        $count2 = count($DB->get_records('tool_securityquestions_res', array('userid' => $USER->id)));
+        $count2 = count($DB->get_records('tool_securityquestions_res', ['userid' => $USER->id]));
         $this->assertEquals(3, $count2);
 
         $i = 1;
         foreach ($active as $question) {
-            $hash = $DB->get_field('tool_securityquestions_res', 'response', array('userid' => $USER->id, 'qid' => $question->id));
+            $hash = $DB->get_field('tool_securityquestions_res', 'response', ['userid' => $USER->id, 'qid' => $question->id]);
             // Verify that the hash is correctly generated from the response.
             $this->assertTrue(password_verify("response$i", $hash));
             $i++;
@@ -281,16 +281,16 @@ class locallib_test extends \advanced_testcase {
 
         // Update response to a question, then check it didnt add another table, and that the entry was updated.
         tool_securityquestions_add_response('response4', reset($active)->id);
-        $count3 = count($DB->get_records('tool_securityquestions_res', array('userid' => $USER->id)));
+        $count3 = count($DB->get_records('tool_securityquestions_res', ['userid' => $USER->id]));
         $this->assertEquals(3, $count3);
 
-        $hash = $DB->get_field('tool_securityquestions_res', 'response', array('userid' => $USER->id, 'qid' => reset($active)->id));
+        $hash = $DB->get_field('tool_securityquestions_res', 'response', ['userid' => $USER->id, 'qid' => reset($active)->id]);
         // Verify that the hash begins with the correct parameters.
         $this->assertTrue(password_verify('response4', $hash));
 
         // Check that nothing happens for QID that doesnt exist.
         $this->assertEquals(false, tool_securityquestions_add_response('response5', 10000));
-        $count4 = count($DB->get_records('tool_securityquestions_res', array('userid' => $USER->id)));
+        $count4 = count($DB->get_records('tool_securityquestions_res', ['userid' => $USER->id]));
         $this->assertEquals(3, $count4);
     }
 
@@ -298,7 +298,7 @@ class locallib_test extends \advanced_testcase {
      * Test validating injected questions
      * @return void
      */
-    public function test_validate_injected_questions() {
+    public function test_validate_injected_questions(): void {
         $this->resetAfterTest(true);
         global $USER;
 
@@ -312,7 +312,7 @@ class locallib_test extends \advanced_testcase {
         tool_securityquestions_insert_question('question3');
 
         // Setup fake data object to validate questions against with correct responses.
-        $data = array();
+        $data = [];
 
         $active = tool_securityquestions_get_active_questions();
         $i = 0;
@@ -323,26 +323,26 @@ class locallib_test extends \advanced_testcase {
             $i++;
         }
 
-        $errors = array();
+        $errors = [];
 
         // Test that validation passed, and no errors were returned.
         $errors = tool_securityquestions_validate_injected_questions($data, $USER);
-        $this->assertEquals(array(), $errors);
+        $this->assertEquals([], $errors);
 
         $data["question0"] = "badresponse1";
         $data["question1"] = "badresponse2";
 
-        $errors2 = array();
+        $errors2 = [];
         // Test that validation failed, and errors were returned.
         $errors2 = tool_securityquestions_validate_injected_questions($data, $USER);
-        $this->assertNotEquals(array(), $errors2);
+        $this->assertNotEquals([], $errors2);
     }
 
     /**
      * Test getting an active users response
      * @return void
      */
-    public function test_get_active_user_responses() {
+    public function test_get_active_user_responses(): void {
         $this->resetAfterTest(true);
         global $USER;
 
@@ -351,7 +351,7 @@ class locallib_test extends \advanced_testcase {
         $this->setUser($user);
 
         // Set minimum number of questions to 1.
-        set_config('minquestions', 1 , 'tool_securityquestions');
+        set_config('minquestions', 1, 'tool_securityquestions');
 
         // Add questions and responses to validate against.
         tool_securityquestions_insert_question('question1');
@@ -387,45 +387,45 @@ class locallib_test extends \advanced_testcase {
      * Test getting the locked state of a user
      * @return void
      */
-    public function test_get_lock_state() {
+    public function test_get_lock_state(): void {
         $this->resetAfterTest(true);
         global $CFG, $DB, $USER;
         $user = $this->getDataGenerator()->create_user();
         $this->setUser($user);
 
         // Check that user doesnt exist inside of the lockout table to start.
-        $this->assertEquals(false, $DB->record_exists('tool_securityquestions_loc', array('userid' => $USER->id)));
+        $this->assertEquals(false, $DB->record_exists('tool_securityquestions_loc', ['userid' => $USER->id]));
 
         // Now initialise the user, and ensure that it adds the user record.
         tool_securityquestions_get_lock_state($USER);
-        $this->assertEquals(true, $DB->record_exists('tool_securityquestions_loc', array('userid' => $USER->id)));
+        $this->assertEquals(true, $DB->record_exists('tool_securityquestions_loc', ['userid' => $USER->id]));
 
         // Check that counter starts at 0, and not locked out.
-        $record = $DB->get_record('tool_securityquestions_loc', array('userid' => $USER->id));
+        $record = $DB->get_record('tool_securityquestions_loc', ['userid' => $USER->id]);
 
         $this->assertEquals(0, $record->counter);
         $this->assertEquals(0, $record->tier);
 
         // Now attempt to initialise again, and ensure no duplicate records.
         tool_securityquestions_get_lock_state($USER);
-        $records = $DB->get_records('tool_securityquestions_loc', array('userid' => $USER->id));
+        $records = $DB->get_records('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(1, count($records));
 
         // Now manually change the status of locked and counter, and ensure not reset by initialise.
-        $DB->set_field('tool_securityquestions_loc', 'counter', 2, array('userid' => $USER->id));
-        $DB->set_field('tool_securityquestions_loc', 'tier', 1, array('userid' => $USER->id));
+        $DB->set_field('tool_securityquestions_loc', 'counter', 2, ['userid' => $USER->id]);
+        $DB->set_field('tool_securityquestions_loc', 'tier', 1, ['userid' => $USER->id]);
 
         tool_securityquestions_get_lock_state($USER);
-        $record2 = $DB->get_record('tool_securityquestions_loc', array('userid' => $USER->id));
+        $record2 = $DB->get_record('tool_securityquestions_loc', ['userid' => $USER->id]);
 
         $this->assertEquals(2, $record2->counter);
         $this->assertEquals(1, $record2->tier);
 
         // Now test expiring a lockout.
-        $DB->set_field('tool_securityquestions_loc', 'timefailed', time() - 30, array('userid' => $USER->id));
+        $DB->set_field('tool_securityquestions_loc', 'timefailed', time() - 30, ['userid' => $USER->id]);
         $CFG->forced_plugin_settings['tool_securityquestions']['lockoutexpiryduration'] = 1;
         tool_securityquestions_get_lock_state($USER);
-        $record3 = $DB->get_record('tool_securityquestions_loc', array('userid' => $USER->id));
+        $record3 = $DB->get_record('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(0, $record3->counter);
         $this->assertEquals(0, $record3->tier);
     }
@@ -434,18 +434,18 @@ class locallib_test extends \advanced_testcase {
      * Test incrementing the lockout counter
      * @return void
      */
-    public function test_increment_lockout_counter() {
+    public function test_increment_lockout_counter(): void {
         $this->resetAfterTest(true);
         global $USER;
         global $DB;
 
         // Test that the function initialises Users first.
-        $empty = $DB->get_records('tool_securityquestions_loc', array('userid' => $USER->id));
+        $empty = $DB->get_records('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(0, count($empty));
 
         tool_securityquestions_increment_lockout_counter($USER);
 
-        $records = $DB->get_records('tool_securityquestions_loc', array('userid' => $USER->id));
+        $records = $DB->get_records('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(1, count($records));
 
         // Now test that after initialisation, counter is incremented.
@@ -454,7 +454,7 @@ class locallib_test extends \advanced_testcase {
 
         // Increment again and check it works correctly for already initialised users.
         tool_securityquestions_increment_lockout_counter($USER);
-        $record2 = $DB->get_record('tool_securityquestions_loc', array('userid' => $USER->id));
+        $record2 = $DB->get_record('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(2, $record2->counter);
     }
 
@@ -462,18 +462,18 @@ class locallib_test extends \advanced_testcase {
      * Test resetting the lock out counter
      * @return void
      */
-    public function test_reset_lockout_counter() {
+    public function test_reset_lockout_counter(): void {
         $this->resetAfterTest(true);
         global $USER;
         global $DB;
 
         // Test that the function initialises Users first.
-        $empty = $DB->get_records('tool_securityquestions_loc', array('userid' => $USER->id));
+        $empty = $DB->get_records('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(0, count($empty));
 
         tool_securityquestions_reset_lockout_counter($USER);
 
-        $records = $DB->get_records('tool_securityquestions_loc', array('userid' => $USER->id));
+        $records = $DB->get_records('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(1, count($records));
 
         // Check the value of the counter is 0.
@@ -482,20 +482,20 @@ class locallib_test extends \advanced_testcase {
 
         // Increment the counter.
         tool_securityquestions_increment_lockout_counter($USER);
-        $record2 = $DB->get_record('tool_securityquestions_loc', array('userid' => $USER->id));
+        $record2 = $DB->get_record('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(1, $record2->counter);
 
         // Now test that the reset sets back to 0.
         tool_securityquestions_reset_lockout_counter($USER);
-        $record3 = $DB->get_record('tool_securityquestions_loc', array('userid' => $USER->id));
+        $record3 = $DB->get_record('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(0, $record3->counter);
 
         // Check that it doesnt affect whether accounts are locked or not.
         $this->assertEquals(0, $record3->tier);
-        $DB->set_field('tool_securityquestions_loc', 'tier', 1, array('userid' => $USER->id));
+        $DB->set_field('tool_securityquestions_loc', 'tier', 1, ['userid' => $USER->id]);
         tool_securityquestions_reset_lockout_counter($USER);
 
-        $record4 = $DB->get_record('tool_securityquestions_loc', array('userid' => $USER->id));
+        $record4 = $DB->get_record('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(1, $record4->tier);
     }
 
@@ -503,18 +503,18 @@ class locallib_test extends \advanced_testcase {
      * Test getting the lockout counter
      * @return void
      */
-    public function test_get_lockout_counter() {
+    public function test_get_lockout_counter(): void {
         $this->resetAfterTest(true);
         global $USER;
         global $DB;
 
         // Test that the function initialises Users first.
-        $empty = $DB->get_records('tool_securityquestions_loc', array('userid' => $USER->id));
+        $empty = $DB->get_records('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(0, count($empty));
 
         tool_securityquestions_reset_lockout_counter($USER);
 
-        $records = $DB->get_records('tool_securityquestions_loc', array('userid' => $USER->id));
+        $records = $DB->get_records('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(1, count($records));
 
         // Manually get counter, and compare to results from function.
@@ -526,13 +526,13 @@ class locallib_test extends \advanced_testcase {
         tool_securityquestions_increment_lockout_counter($USER);
         tool_securityquestions_increment_lockout_counter($USER);
 
-        $record2 = $DB->get_record('tool_securityquestions_loc', array('userid' => $USER->id));
+        $record2 = $DB->get_record('tool_securityquestions_loc', ['userid' => $USER->id]);
         $count2 = tool_securityquestions_get_lockout_counter($USER);
         $this->assertEquals($record2->counter, $count2);
 
         // Now reset counter, and check correctness.
         tool_securityquestions_reset_lockout_counter($USER);
-        $record2 = $DB->get_record('tool_securityquestions_loc', array('userid' => $USER->id));
+        $record2 = $DB->get_record('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals($record2->counter, 0);
         $count2 = tool_securityquestions_get_lockout_counter($USER);
         $this->assertEquals($record2->counter, $count2);
@@ -542,7 +542,7 @@ class locallib_test extends \advanced_testcase {
      * Test locking a user
      * @return void
      */
-    public function test_lock_user() {
+    public function test_lock_user(): void {
         $this->resetAfterTest(true);
         global $CFG, $DB, $USER;
 
@@ -556,12 +556,12 @@ class locallib_test extends \advanced_testcase {
         $CFG->forced_plugin_settings['tool_securityquestions']['tiertwoduration'] = 1;
 
         // Test that the function initialises Users first.
-        $empty = $DB->get_records('tool_securityquestions_loc', array('userid' => $USER->id));
+        $empty = $DB->get_records('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(0, count($empty));
 
         tool_securityquestions_lock_user($USER);
 
-        $records = $DB->get_records('tool_securityquestions_loc', array('userid' => $USER->id));
+        $records = $DB->get_records('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(1, count($records));
 
         // Test that the user is locked.
@@ -570,26 +570,26 @@ class locallib_test extends \advanced_testcase {
 
         // Test that account goes up a tier if locked again if account is locked a second time.
         tool_securityquestions_lock_user($USER);
-        $record2 = $DB->get_record('tool_securityquestions_loc', array('userid' => $USER->id));
+        $record2 = $DB->get_record('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(2, $record2->tier);
 
         // Now go to 3, and test it doesn't go any higher.
         tool_securityquestions_lock_user($USER);
-        $record3 = $DB->get_record('tool_securityquestions_loc', array('userid' => $USER->id));
+        $record3 = $DB->get_record('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(3, $record3->tier);
 
         tool_securityquestions_lock_user($USER);
-        $record4 = $DB->get_record('tool_securityquestions_loc', array('userid' => $USER->id));
+        $record4 = $DB->get_record('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(3, $record4->tier);
 
         // Now lets disable tiered lockouts, and test users jump straight to 3 (full lockout).
         $CFG->forced_plugin_settings['tool_securityquestions']['lockoutexpiryduration'] = 0;
         $CFG->forced_plugin_settings['tool_securityquestions']['tieroneduration'] = 0;
         $CFG->forced_plugin_settings['tool_securityquestions']['tiertwoduration'] = 0;
-        $DB->delete_records('tool_securityquestions_loc', array('userid' => $USER->id));
+        $DB->delete_records('tool_securityquestions_loc', ['userid' => $USER->id]);
 
         tool_securityquestions_lock_user($USER);
-        $record5 = $DB->get_record('tool_securityquestions_loc', array('userid' => $USER->id));
+        $record5 = $DB->get_record('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(3, $record5->tier);
     }
 
@@ -597,7 +597,7 @@ class locallib_test extends \advanced_testcase {
      * Test unlocking a user
      * @return void
      */
-    public function test_unlock_user() {
+    public function test_unlock_user(): void {
         $this->resetAfterTest(true);
         global $CFG, $DB, $USER;
 
@@ -611,12 +611,12 @@ class locallib_test extends \advanced_testcase {
         $CFG->forced_plugin_settings['tool_securityquestions']['tiertwoduration'] = 1;
 
         // Test that the function initialises Users first.
-        $empty = $DB->get_records('tool_securityquestions_loc', array('userid' => $USER->id));
+        $empty = $DB->get_records('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(0, count($empty));
 
         tool_securityquestions_unlock_user($USER);
 
-        $records = $DB->get_records('tool_securityquestions_loc', array('userid' => $USER->id));
+        $records = $DB->get_records('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(1, count($records));
 
         // Test that the user is unlocked.
@@ -625,21 +625,21 @@ class locallib_test extends \advanced_testcase {
 
         // Lock user then unlock and check functionality.
         tool_securityquestions_lock_user($USER);
-        $record2 = $DB->get_record('tool_securityquestions_loc', array('userid' => $USER->id));
+        $record2 = $DB->get_record('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(1, $record2->tier);
         $this->assertGreaterThanOrEqual(time() - MINSECS, $record2->timefailed);
         // Check counter was reset to 0 on increasing tier.
         $this->assertEquals(0, $record2->counter);
 
         tool_securityquestions_unlock_user($USER);
-        $record3 = $DB->get_record('tool_securityquestions_loc', array('userid' => $USER->id));
+        $record3 = $DB->get_record('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(0, $record3->tier);
         $this->assertEquals(0, $record3->timefailed);
         $this->assertEquals(0, $record3->counter);
 
         // Test that nothing happens attempting to unlock an already unlocked account.
         tool_securityquestions_unlock_user($USER);
-        $record4 = $DB->get_record('tool_securityquestions_loc', array('userid' => $USER->id));
+        $record4 = $DB->get_record('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(0, $record4->tier);
         $this->assertEquals(0, $record4->timefailed);
         $this->assertEquals(0, $record4->counter);
@@ -648,13 +648,13 @@ class locallib_test extends \advanced_testcase {
         // Tier 2.
         tool_securityquestions_lock_user($USER);
         tool_securityquestions_lock_user($USER);
-        $record5 = $DB->get_record('tool_securityquestions_loc', array('userid' => $USER->id));
+        $record5 = $DB->get_record('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(2, $record5->tier);
         $this->assertGreaterThanOrEqual(time() - MINSECS, $record5->timefailed);
         $this->assertEquals(0, $record5->counter);
 
         tool_securityquestions_unlock_user($USER);
-        $record6 = $DB->get_record('tool_securityquestions_loc', array('userid' => $USER->id));
+        $record6 = $DB->get_record('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(0, $record6->tier);
         $this->assertEquals(0, $record6->timefailed);
         $this->assertEquals(0, $record6->counter);
@@ -663,13 +663,13 @@ class locallib_test extends \advanced_testcase {
         tool_securityquestions_lock_user($USER);
         tool_securityquestions_lock_user($USER);
         tool_securityquestions_lock_user($USER);
-        $record7 = $DB->get_record('tool_securityquestions_loc', array('userid' => $USER->id));
+        $record7 = $DB->get_record('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(3, $record7->tier);
         $this->assertGreaterThanOrEqual(time() - MINSECS, $record7->timefailed);
         $this->assertEquals(0, $record7->counter);
 
         tool_securityquestions_unlock_user($USER);
-        $record8 = $DB->get_record('tool_securityquestions_loc', array('userid' => $USER->id));
+        $record8 = $DB->get_record('tool_securityquestions_loc', ['userid' => $USER->id]);
         $this->assertEquals(0, $record8->tier);
         $this->assertEquals(0, $record8->timefailed);
         $this->assertEquals(0, $record8->counter);
@@ -679,7 +679,7 @@ class locallib_test extends \advanced_testcase {
      * Hash response data provider
      * @return string[][]
      */
-    public static function hash_response_provider() {
+    public static function hash_response_provider(): array {
         return [
             // String => normalised string array.
             ['string', 'string'],
@@ -700,10 +700,10 @@ class locallib_test extends \advanced_testcase {
      * @param string $normalisedstring
      * @dataProvider hash_response_provider
      */
-    public function test_hash_response($string, $normalisedstring) {
+    public function test_hash_response($string, $normalisedstring): void {
         $this->resetAfterTest(true);
         // Create a user.
-        $user = $this->getDataGenerator()->create_user(array('username' => 'testuser'));
+        $user = $this->getDataGenerator()->create_user(['username' => 'testuser']);
 
         $normhash = tool_securityquestions_hash_response($string, $user);
         // Check they are correct with password_verify.
@@ -714,7 +714,7 @@ class locallib_test extends \advanced_testcase {
      * Verify a response provider
      * @return string[][]
      */
-    public static function verify_response_provider() {
+    public static function verify_response_provider(): array {
         return [
             ['string'],
             ['STRING'],
@@ -724,7 +724,7 @@ class locallib_test extends \advanced_testcase {
             ['str ing'],
             ['awdawd'],
             [''],
-            ['測試']
+            ['測試'],
         ];
     }
 
@@ -733,7 +733,7 @@ class locallib_test extends \advanced_testcase {
      * @param string $string
      * @dataProvider verify_response_provider
      */
-    public function test_verify_response($string) {
+    public function test_verify_response($string): void {
         global $DB;
         $this->resetAfterTest(true);
 

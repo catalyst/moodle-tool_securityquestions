@@ -34,7 +34,6 @@ defined('MOODLE_INTERNAL') || die();
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class tool_securityquestions_admin_setting_configtext extends admin_setting_configtext {
-
     /**
      * We need to overwrite the validate function to make sure the minimum
      * number of questions answered is 2.

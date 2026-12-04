@@ -48,13 +48,13 @@ class locked_out extends \core\event\base {
      */
     public static function locked_out_event($user, $lockeduntil) {
 
-        $data = array(
+        $data = [
             'context' => \context_user::instance($user->id),
-            'other' => array (
+            'other' => [
                 'userid' => $user->id,
-                'lockeduntil' => userdate($lockeduntil)
-            )
-        );
+                'lockeduntil' => userdate($lockeduntil),
+            ],
+        ];
 
         return self::create($data);
     }
