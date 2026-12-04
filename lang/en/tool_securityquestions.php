@@ -23,15 +23,15 @@
  */
 
 // Settings menu strings.
+$string['answerquestionspagestring'] = 'Security question verification required';
 $string['minimumquestions'] = 'At least 2 questions should be answered';
 $string['pluginname'] = 'Security Questions';
-$string['setquestionspagename'] = 'Modify security questions';
+$string['resetuserpagename'] = 'Reset security question lockouts';
 $string['securityquestionssettings'] = 'Security questions settings';
-$string['setsecurityquestionspagestring'] = 'Modify security questions';
-$string['answerquestionspagestring'] = 'Security question verification required';
+$string['setquestionspagename'] = 'Modify security questions';
 $string['setresponsespagestring'] = 'Set answers to security questions';
 $string['setresponsessettingsmenu'] = 'Security question responses';
-$string['resetuserpagename'] = 'Reset security question lockouts';
+$string['setsecurityquestionspagestring'] = 'Modify security questions';
 
 // Form Strings.
 $string['formselectquestion'] = 'Select question to modify';
