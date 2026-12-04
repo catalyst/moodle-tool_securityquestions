@@ -24,8 +24,8 @@
 
 defined('MOODLE_INTERNAL') || die;
 
-$plugin->version   = 2024031504;
-$plugin->release   = 2024031504; // Match release exactly to version.
+$plugin->version   = 2024031505;
+$plugin->release   = 2024031505; // Match release exactly to version.
 $plugin->requires  = 2022112800;
 $plugin->component = 'tool_securityquestions';
 $plugin->maturity  = MATURITY_STABLE;
