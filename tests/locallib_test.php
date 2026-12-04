@@ -550,8 +550,8 @@ class locallib_test extends \advanced_testcase {
         $user = $this->getDataGenerator()->create_user();
         $this->setUser($user);
 
-        // Enable tiered lockouts.
-        $CFG->forced_plugin_settings['tool_securityquestions']['lockoutexpiryduration'] = 1;
+        // Enable tiered lockouts and disable automatic expiry between assertions.
+        $CFG->forced_plugin_settings['tool_securityquestions']['lockoutexpiryduration'] = 0;
         $CFG->forced_plugin_settings['tool_securityquestions']['tieroneduration'] = 1;
         $CFG->forced_plugin_settings['tool_securityquestions']['tiertwoduration'] = 1;
 
@@ -583,7 +583,6 @@ class locallib_test extends \advanced_testcase {
         $this->assertEquals(3, $record4->tier);
 
         // Now lets disable tiered lockouts, and test users jump straight to 3 (full lockout).
-        $CFG->forced_plugin_settings['tool_securityquestions']['lockoutexpiryduration'] = 0;
         $CFG->forced_plugin_settings['tool_securityquestions']['tieroneduration'] = 0;
         $CFG->forced_plugin_settings['tool_securityquestions']['tiertwoduration'] = 0;
         $DB->delete_records('tool_securityquestions_loc', ['userid' => $USER->id]);
@@ -605,8 +604,8 @@ class locallib_test extends \advanced_testcase {
         $user = $this->getDataGenerator()->create_user();
         $this->setUser($user);
 
-        // Enable tiered lockouts.
-        $CFG->forced_plugin_settings['tool_securityquestions']['lockoutexpiryduration'] = 1;
+        // Enable tiered lockouts and disable automatic expiry between assertions.
+        $CFG->forced_plugin_settings['tool_securityquestions']['lockoutexpiryduration'] = 0;
         $CFG->forced_plugin_settings['tool_securityquestions']['tieroneduration'] = 1;
         $CFG->forced_plugin_settings['tool_securityquestions']['tiertwoduration'] = 1;
 
