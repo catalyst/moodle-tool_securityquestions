@@ -40,7 +40,7 @@ class table_manager {
 
         // Get records from database for populating table.
         $sqlfrag = "tier > 0";
-        $lockedusers = $DB->get_records_select('tool_securityquestions_loc', $sqlfrag, array(), 'tier DESC');
+        $lockedusers = $DB->get_records_select('tool_securityquestions_loc', $sqlfrag, [], 'tier DESC');
 
         // If no users found, return early.
         if (empty($lockedusers)) {
@@ -48,19 +48,19 @@ class table_manager {
         }
 
         $table = new \html_table();
-        $table->head = array(
+        $table->head = [
             get_string('userid', 'grades'),
             get_string('username'),
             get_string('email'),
             get_string('fullname'),
             get_string('formlockouttier', 'tool_securityquestions'),
             get_string('actions'),
-        );
+        ];
         $table->attributes['class'] = 'generaltable table table-bordered';
-        $table->align = array('center', 'left', 'left', 'left', 'center', 'left');
+        $table->align = ['center', 'left', 'left', 'left', 'center', 'left'];
 
         foreach ($lockedusers as $userrecord) {
-            $user = $DB->get_record('user', array('id' => $userrecord->userid));
+            $user = $DB->get_record('user', ['id' => $userrecord->userid]);
 
             // Initialise the lock, to check for expired locks.
             $lock = tool_securityquestions_get_lock_state($user);
@@ -70,22 +70,26 @@ class table_manager {
             }
 
             // Setup actions cell.
-            $reset = new \moodle_url('/admin/tool/securityquestions/reset_lockout.php',
-                array('reset' => $user->id));
-            $clearres = new \moodle_url('/admin/tool/securityquestions/reset_lockout.php',
-                array('clear' => $user->id));
+            $reset = new \moodle_url(
+                '/admin/tool/securityquestions/reset_lockout.php',
+                ['reset' => $user->id]
+            );
+            $clearres = new \moodle_url(
+                '/admin/tool/securityquestions/reset_lockout.php',
+                ['clear' => $user->id]
+            );
 
-            $cell = \html_writer::link($reset, get_string('formresetlockout', 'tool_securityquestions')).'<br>'.
+            $cell = \html_writer::link($reset, get_string('formresetlockout', 'tool_securityquestions')) . '<br>' .
                     \html_writer::link($clearres, get_string('formclearresponsestable', 'tool_securityquestions'));
 
-            $table->data[] = array(
+            $table->data[] = [
                 $user->id,
                 s($user->username),
                 s($user->email),
                 s(fullname($user)),
                 $userrecord->tier,
                 $cell,
-            );
+            ];
         }
 
         return \html_writer::table($table);
@@ -107,14 +111,14 @@ class table_manager {
         }
 
         $table = new \html_table();
-        $table->head = array(
+        $table->head = [
             get_string('formtablequestion', 'tool_securityquestions'),
             get_string('formtablecount', 'tool_securityquestions'),
             get_string('formtabledeprecate', 'tool_securityquestions'),
             get_string('action'),
-        );
+        ];
         $table->attributes['class'] = 'generaltable table table-bordered';
-        $table->colclasses = array('centeralign', 'centeralign', 'centeralign', 'centeralign');
+        $table->colclasses = ['centeralign', 'centeralign', 'centeralign', 'centeralign'];
 
         foreach ($questions as $question) {
             if ($question->deprecated == 1) {
@@ -122,20 +126,24 @@ class table_manager {
             } else {
                 $dep = get_string('no');
             }
-            $count = $DB->count_records('tool_securityquestions_res', array('qid' => $question->id));
+            $count = $DB->count_records('tool_securityquestions_res', ['qid' => $question->id]);
 
             // Setup action cell.
             if ($count == 0 && $question->deprecated == 1) {
-                $url = new \moodle_url('/admin/tool/securityquestions/set_questions.php',
-                    array('delete' => $question->id));
+                $url = new \moodle_url(
+                    '/admin/tool/securityquestions/set_questions.php',
+                    ['delete' => $question->id]
+                );
                 $link = \html_writer::link($url, get_string('delete'));
             } else {
-                $url = new \moodle_url('/admin/tool/securityquestions/set_questions.php',
-                    array('deprecate' => $question->id));
+                $url = new \moodle_url(
+                    '/admin/tool/securityquestions/set_questions.php',
+                    ['deprecate' => $question->id]
+                );
                 $link = \html_writer::link($url, get_string('formdeprecate', 'tool_securityquestions'));
             }
 
-            $table->data[] = array($question->content, $count, $dep, $link);
+            $table->data[] = [$question->content, $count, $dep, $link];
         }
 
         return \html_writer::table($table);

@@ -21,6 +21,7 @@
  * @copyright 2019 Peter Burnett <peterburnett@catalyst-au.net>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 // Coding standards ignored due to no config inclusion or moodle internal check
 // @codingStandardsIgnoreStart
 $CFG->forced_plugin_settings['tool_securityquestions']['chosen_template'] = basename(__FILE__, '.php');
@@ -31,4 +32,3 @@ $CFG->forced_plugin_settings['tool_securityquestions']['minuserquestions'] = 3;
 $CFG->forced_plugin_settings['tool_securityquestions']['answerquestions'] = 2;
 $CFG->forced_plugin_settings['tool_securityquestions']['questionduration'] = 300;
 $CFG->forced_plugin_settings['tool_securityquestions']['lockoutnum'] = 2;
-
