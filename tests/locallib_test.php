@@ -39,7 +39,7 @@ class locallib_test extends \advanced_testcase {
      * Insert question test
      * @return void
      */
-    public function test_insert_question() {
+    public function test_insert_question(): void {
         $this->resetAfterTest(true);
         global $DB;
 
@@ -71,7 +71,7 @@ class locallib_test extends \advanced_testcase {
      * Test active questions
      * @return void
      */
-    public function test_get_active_questions() {
+    public function test_get_active_questions(): void {
         $this->resetAfterTest(true);
         global $DB;
 
@@ -109,7 +109,7 @@ class locallib_test extends \advanced_testcase {
      * Test if a user can deprecate a question
      * @return void
      */
-    public function test_can_deprecate_question() {
+    public function test_can_deprecate_question(): void {
         $this->resetAfterTest(true);
         global $DB;
 
@@ -157,7 +157,7 @@ class locallib_test extends \advanced_testcase {
      * Test deprecation of questions
      * @return void
      */
-    public function test_deprecate_question() {
+    public function test_deprecate_question(): void {
         // This function will not be tested as heavily as can_deprecate_question,
         // as the functionality is largely based on can_deprecate_question.
         $this->resetAfterTest(true);
@@ -192,7 +192,7 @@ class locallib_test extends \advanced_testcase {
      * Test picking questions
      * @return void
      */
-    public function test_pick_questions() {
+    public function test_pick_questions(): void {
         $this->resetAfterTest(true);
         global $DB;
         global $USER;
@@ -240,7 +240,7 @@ class locallib_test extends \advanced_testcase {
      * Test adding a response
      * @return void
      */
-    public function test_add_response() {
+    public function test_add_response(): void {
         $this->resetAfterTest(true);
         global $DB;
         global $USER;
@@ -298,7 +298,7 @@ class locallib_test extends \advanced_testcase {
      * Test validating injected questions
      * @return void
      */
-    public function test_validate_injected_questions() {
+    public function test_validate_injected_questions(): void {
         $this->resetAfterTest(true);
         global $USER;
 
@@ -342,7 +342,7 @@ class locallib_test extends \advanced_testcase {
      * Test getting an active users response
      * @return void
      */
-    public function test_get_active_user_responses() {
+    public function test_get_active_user_responses(): void {
         $this->resetAfterTest(true);
         global $USER;
 
@@ -387,7 +387,7 @@ class locallib_test extends \advanced_testcase {
      * Test getting the locked state of a user
      * @return void
      */
-    public function test_get_lock_state() {
+    public function test_get_lock_state(): void {
         $this->resetAfterTest(true);
         global $CFG, $DB, $USER;
         $user = $this->getDataGenerator()->create_user();
@@ -434,7 +434,7 @@ class locallib_test extends \advanced_testcase {
      * Test incrementing the lockout counter
      * @return void
      */
-    public function test_increment_lockout_counter() {
+    public function test_increment_lockout_counter(): void {
         $this->resetAfterTest(true);
         global $USER;
         global $DB;
@@ -462,7 +462,7 @@ class locallib_test extends \advanced_testcase {
      * Test resetting the lock out counter
      * @return void
      */
-    public function test_reset_lockout_counter() {
+    public function test_reset_lockout_counter(): void {
         $this->resetAfterTest(true);
         global $USER;
         global $DB;
@@ -503,7 +503,7 @@ class locallib_test extends \advanced_testcase {
      * Test getting the lockout counter
      * @return void
      */
-    public function test_get_lockout_counter() {
+    public function test_get_lockout_counter(): void {
         $this->resetAfterTest(true);
         global $USER;
         global $DB;
@@ -542,7 +542,7 @@ class locallib_test extends \advanced_testcase {
      * Test locking a user
      * @return void
      */
-    public function test_lock_user() {
+    public function test_lock_user(): void {
         $this->resetAfterTest(true);
         global $CFG, $DB, $USER;
 
@@ -596,7 +596,7 @@ class locallib_test extends \advanced_testcase {
      * Test unlocking a user
      * @return void
      */
-    public function test_unlock_user() {
+    public function test_unlock_user(): void {
         $this->resetAfterTest(true);
         global $CFG, $DB, $USER;
 
@@ -699,7 +699,7 @@ class locallib_test extends \advanced_testcase {
      * @param string $normalisedstring
      * @dataProvider hash_response_provider
      */
-    public function test_hash_response($string, $normalisedstring) {
+    public function test_hash_response($string, $normalisedstring): void {
         $this->resetAfterTest(true);
         // Create a user.
         $user = $this->getDataGenerator()->create_user(['username' => 'testuser']);
@@ -732,7 +732,7 @@ class locallib_test extends \advanced_testcase {
      * @param string $string
      * @dataProvider verify_response_provider
      */
-    public function test_verify_response($string) {
+    public function test_verify_response($string): void {
         global $DB;
         $this->resetAfterTest(true);
 
