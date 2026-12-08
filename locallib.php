@@ -252,9 +252,8 @@ function tool_securityquestions_validate_injected_questions($data, $user) {
         // Check if there were questions already set in user preferences to validate against.
         // due to a rollover of the selected questions.
         $submittedser = get_user_preferences('tool_securityquestions_submitted_vals', null);
-        if (!empty($submittedser)) {
-            $submitted = unserialize_array($submittedser);
-        }
+        $usesavedquestions = !empty($submittedser);
+        $submitted = $usesavedquestions ? unserialize_array($submittedser) : [];
         // For each question field, check response against database.
         for ($i = 0; $i < $numquestions; $i++) {
             // Get question response for database.
