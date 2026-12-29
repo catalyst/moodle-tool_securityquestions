@@ -695,18 +695,20 @@ class locallib_test extends \advanced_testcase {
 
     /**
      * Test a hash response
-     * @param string $string
-     * @param string $normalisedstring
-     * @dataProvider hash_response_provider
+     *
+     * Iterates the provider cases directly so they run on PHPUnit 9.6 (Moodle 4.x) as well.
      */
-    public function test_hash_response($string, $normalisedstring): void {
+    public function test_hash_response(): void {
         $this->resetAfterTest(true);
-        // Create a user.
-        $user = $this->getDataGenerator()->create_user(['username' => 'testuser']);
 
-        $normhash = tool_securityquestions_hash_response($string, $user);
-        // Check they are correct with password_verify.
-        $this->assertTrue(password_verify($normalisedstring, $normhash));
+        foreach (self::hash_response_provider() as $index => [$string, $normalisedstring]) {
+            // Create a user.
+            $user = $this->getDataGenerator()->create_user(['username' => 'testuser' . $index]);
+
+            $normhash = tool_securityquestions_hash_response($string, $user);
+            // Check they are correct with password_verify.
+            $this->assertTrue(password_verify($normalisedstring, $normhash), 'Case ' . $index);
+        }
     }
 
     /**
@@ -729,29 +731,36 @@ class locallib_test extends \advanced_testcase {
 
     /**
      * Test verifying a response
-     * @param string $string
-     * @dataProvider verify_response_provider
+     *
+     * Iterates the provider cases directly so they run on PHPUnit 9.6 (Moodle 4.x) as well.
      */
-    public function test_verify_response($string): void {
+    public function test_verify_response(): void {
         global $DB;
         $this->resetAfterTest(true);
 
-        $user = $this->getDataGenerator()->create_user();
-        $this->setUser($user);
-        tool_securityquestions_insert_question('test');
-        $qid = $DB->get_field_select('tool_securityquestions', 'id', 'id > 0');
+        foreach (self::verify_response_provider() as $index => [$string]) {
+            $message = 'Case ' . $index;
+            // Reset the per-iteration state.
+            $DB->delete_records('tool_securityquestions_res');
+            $DB->delete_records('tool_securityquestions');
 
-        tool_securityquestions_add_response($string, $qid);
+            $user = $this->getDataGenerator()->create_user();
+            $this->setUser($user);
+            tool_securityquestions_insert_question('test');
+            $qid = $DB->get_field_select('tool_securityquestions', 'id', 'id > 0');
 
-        // Now sanitise the string, and store it for comparison.
-        $sanitised = tool_securityquestions_sanitise_response($string);
-        // Also store some bad responses.
-        $bad = 'aBc123 ';
-        $sanitisedbad = tool_securityquestions_sanitise_response($bad);
+            tool_securityquestions_add_response($string, $qid);
 
-        $this->assertTrue(tool_securityquestions_verify_response($string, $user, $qid));
-        $this->assertTrue(tool_securityquestions_verify_response($sanitised, $user, $qid));
-        $this->assertFalse(tool_securityquestions_verify_response($bad, $user, $qid));
-        $this->assertFalse(tool_securityquestions_verify_response($sanitisedbad, $user, $qid));
+            // Now sanitise the string, and store it for comparison.
+            $sanitised = tool_securityquestions_sanitise_response($string);
+            // Also store some bad responses.
+            $bad = 'aBc123 ';
+            $sanitisedbad = tool_securityquestions_sanitise_response($bad);
+
+            $this->assertTrue(tool_securityquestions_verify_response($string, $user, $qid), $message);
+            $this->assertTrue(tool_securityquestions_verify_response($sanitised, $user, $qid), $message);
+            $this->assertFalse(tool_securityquestions_verify_response($bad, $user, $qid), $message);
+            $this->assertFalse(tool_securityquestions_verify_response($sanitisedbad, $user, $qid), $message);
+        }
     }
 }
